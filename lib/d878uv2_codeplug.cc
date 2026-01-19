@@ -83,4 +83,56 @@ D878UV2Codeplug::encodeContacts(const Flags &flags, Context &ctx, const ErrorSta
   return true;
 }
 
+bool
+D878UV2Codeplug::encodeGeneralSettings(const Flags &flags, Context &ctx, const ErrorStack &err) {
+  Q_UNUSED(err)
+
+  // Use D878UV2-specific GeneralSettingsElement with correct button offsets
+  GeneralSettingsElement(data(Offset::settings())).fromConfig(flags, ctx);
+  DMRAPRSMessageElement(data(Offset::dmrAPRSMessage())).fromConfig(flags, ctx);
+  ExtendedSettingsElement(data(Offset::settingsExtension())).fromConfig(flags, ctx);
+  return true;
+}
+
+bool
+D878UV2Codeplug::decodeGeneralSettings(Context &ctx, const ErrorStack &err) {
+  Q_UNUSED(err)
+
+  // Use D878UV2-specific GeneralSettingsElement with correct button offsets
+  GeneralSettingsElement(data(Offset::settings())).updateConfig(ctx);
+  DMRAPRSMessageElement(data(Offset::dmrAPRSMessage())).updateConfig(ctx);
+  ExtendedSettingsElement(data(Offset::settingsExtension())).updateConfig(ctx);
+  return true;
+}
+
+bool
+D878UV2Codeplug::linkGeneralSettings(Context &ctx, const ErrorStack &err) {
+  // Use D878UV2-specific GeneralSettingsElement with correct button offsets
+  if (! GeneralSettingsElement(data(Offset::settings())).linkSettings(ctx.config()->settings(), ctx, err)) {
+    errMsg(err) << "Cannot link general settings extension.";
+    return false;
+  }
+  return true;
+}
+
+
+/* ******************************************************************************************** *
+ * Implementation of D878UV2Codeplug::GeneralSettingsElement
+ * ******************************************************************************************** */
+D878UV2Codeplug::GeneralSettingsElement::GeneralSettingsElement(uint8_t *ptr)
+  : D878UVCodeplug::GeneralSettingsElement(ptr)
+{
+  // pass...
+}
+
+D878UV2Codeplug::GeneralSettingsElement::GeneralSettingsElement(uint8_t *ptr, unsigned size)
+  : D878UVCodeplug::GeneralSettingsElement(ptr, size)
+{
+  // pass...
+}
+
+D878UV2Codeplug::GeneralSettingsElement::~GeneralSettingsElement() {
+  // pass...
+}
+
 
